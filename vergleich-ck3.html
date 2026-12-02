@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Temperaturvergleich: Celsius vs. Kelvin</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      width: 100%;
+      max-width: 820px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      margin-bottom: 6px;
+      color: #f8fafc;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: #94a3b8;
+      margin-bottom: 20px;
+    }
+
+    .svg-container {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .point-group {
+      cursor: pointer;
+    }
+
+    .point-circle {
+      transition: r 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .point-group:hover .point-circle {
+      r: 9;
+      stroke: #ffffff;
+      stroke-width: 3;
+    }
+
+    .info-box {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #334155;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .highlight {
+      color: #38bdf8;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Temperaturvergleich: Celsius (°C) vs. Kelvin (K)</h1>
+    <p class="subtitle">Identischer Skalenabstand (Δ1 °C = Δ1 K) – nur der Nullpunkt ist um 273,15 verschoben</p>
+
+    <div class="svg-container">
+      <svg viewBox="0 0 760 440" xmlns="http://w3.org">
+        <!-- Hintergrund des Koordinatensystems -->
+        <rect x="80" y="30" width="640" height="340" fill="#0f172a" rx="6" />
+
+        <!-- Horizontale Gitternetzlinien (Kelvin: 0 bis 400 K, Schrittweite 100 K) -->
+        <!-- Y-Skala: 0 K = 370px, 400 K = 50px (0.8px pro K) -->
+        <g stroke="#334155" stroke-width="1">
+          <line x1="80" y1="370" x2="720" y2="370" stroke="#64748b" stroke-width="2" /> <!-- 0 K -->
+          <line x1="80" y1="290" x2="720" y2="290" /> <!-- 100 K -->
+          <line x1="80" y1="210" x2="720" y2="210" /> <!-- 200 K -->
+          <line x1="80" y1="130" x2="720" y2="130" /> <!-- 300 K -->
+          <line x1="80" y1="50"  x2="720" y2="50" />  <!-- 400 K -->
+        </g>
+
+        <!-- Vertikale Gitternetzlinien (Celsius: -300 bis +150 °C, Schrittweite 50 °C) -->
+        <!-- X-Skala: -300 °C = 90px, +150 °C = 697.5px (1.35px pro °C; 0 °C = 495px) -->
+        <g stroke="#334155" stroke-width="1">
+          <line x1="80" y1="30" x2="80" y2="370" stroke="#64748b" stroke-width="2" /> <!-- Linker Rand -->
+          <line x1="90"    y1="30" x2="90"    y2="370" /> <!-- -300 °C -->
+          <line x1="157.5" y1="30" x2="157.5" y2="370" /> <!-- -250 °C -->
+          <line x1="225"   y1="30" x2="225"   y2="370" /> <!-- -200 °C -->
+          <line x1="292.5" y1="30" x2="292.5" y2="370" /> <!-- -150 °C -->
+          <line x1="360"   y1="30" x2="360"   y2="370" /> <!-- -100 °C -->
+          <line x1="427.5" y1="30" x2="427.5" y2="370" /> <!-- -50 °C -->
+          <line x1="495"   y1="30" x2="495"   y2="370" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4" /> <!-- 0 °C -->
+          <line x1="562.5" y1="30" x2="562.5" y2="370" /> <!-- 50 °C -->
+          <line x1="630"   y1="30" x2="630"   y2="370" /> <!-- 100 °C -->
+          <line x1="697.5" y1="30" x2="697.5" y2="370" /> <!-- 150 °C -->
+        </g>
+
+        <!-- Y-Achsen-Beschriftung (Kelvin) -->
+        <g fill="#94a3b8" font-size="12" text-anchor="end">
+          <text x="70" y="374">0 K</text>
+          <text x="70" y="294">100 K</text>
+          <text x="70" y="214">200 K</text>
+          <text x="70" y="134">300 K</text>
+          <text x="70" y="54">400 K</text>
+        </g>
+        <text x="24" y="200" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="middle" transform="rotate(-90 24 200)">
+          Temperatur (K)
+        </text>
+
+        <!-- X-Achsen-Beschriftung (Celsius) -->
+        <g fill="#94a3b8" font-size="12" text-anchor="middle">
+          <text x="90"    y="390">-300</text>
+          <text x="157.5" y="390">-250</text>
+          <text x="225"   y="390">-200</text>
+          <text x="292.5" y="390">-150</text>
+          <text x="360"   y="390">-100</text>
+          <text x="427.5" y="390">-50</text>
+          <text x="495"   y="390" fill="#e2e8f0" font-weight="bold">0</text>
+          <text x="562.5" y="390">50</text>
+          <text x="630"   y="390">100</text>
+          <text x="697.5" y="390">150</text>
+        </g>
+        <text x="400" y="422" fill="#cbd5e1" font-size="13" font-weight="600" text-anchor="middle">
+          Temperatur (°C)
+        </text>
+
+        <!-- Hilfslinien für Δ100 °C = Δ100 K zwischen Gefrierpunkt und Siedepunkt -->
+        <line x1="495" y1="151.48" x2="630" y2="151.48" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />
+        <line x1="630" y1="151.48" x2="630" y2="71.48" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.7" />
+        <text x="562.5" y="168" fill="#38bdf8" font-size="11" text-anchor="middle">Δ 100 °C</text>
+        <text x="640" y="115" fill="#38bdf8" font-size="11" text-anchor="start">Δ 100 K</text>
+
+        <!-- Hauptlinie: K = °C + 273,15 -->
+        <!-- Punkte: (-273.15, 0) -> (126.25, 370) bis (120, 393.15) -> (657, 55.48) -->
+        <line x1="126.25" y1="370" x2="657" y2="55.48" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+
+        <!-- PUNKT 1: Absoluter Nullpunkt (-273,15 °C | 0 K) -->
+        <g class="point-group">
+          <title>Absoluter Nullpunkt: -273,15 °C = 0 K</title>
+          <circle class="point-circle" cx="126.25" cy="370" r="6.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />
+          <rect x="136" y="314" width="146" height="44" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1" />
+          <text x="145" y="332" fill="#f8fafc" font-size="12" font-weight="600">Absoluter Nullpunkt</text>
+          <text x="145" y="349" fill="#38bdf8" font-size="11.5">-273,15 °C | 0 K</text>
+        </g>
+
+        <!-- PUNKT 2: Gefrierpunkt Wasser (0 °C | 273,15 K) -->
+        <g class="point-group">
+          <title>Gefrierpunkt von Wasser: 0 °C = 273,15 K</title>
+          <circle class="point-circle" cx="495" cy="151.48" r="6.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />
+          <rect x="332" y="128" width="150" height="44" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1" />
+          <text x="341" y="146" fill="#f8fafc" font-size="12" font-weight="600">Gefrierpunkt Wasser</text>
+          <text x="341" y="163" fill="#38bdf8" font-size="11.5">0 °C | 273,15 K</text>
+        </g>
+
+        <!-- PUNKT 3: Siedepunkt Wasser (100 °C | 373,15 K) -->
+        <g class="point-group">
+          <title>Siedepunkt von Wasser: 100 °C = 373,15 K</title>
+          <circle class="point-circle" cx="630" cy="71.48" r="6.5" fill="#38bdf8" stroke="#0f172a" stroke-width="2" />
+          <rect x="462" y="48" width="154" height="44" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1" />
+          <text x="471" y="66" fill="#f8fafc" font-size="12" font-weight="600">Siedepunkt Wasser</text>
+          <text x="471" y="83" fill="#38bdf8" font-size="11.5">100 °C | 373,15 K</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="info-box">
+      <span class="highlight">Formel:</span> T<sub>K</sub> = T<sub>°C</sub> + 273,15 &nbsp;|&nbsp;
+      Zwischen Gefrierpunkt (0 °C / 273,15 K) und Siedepunkt (100 °C / 373,15 K) liegen auf beiden Skalen exakt 100 Einheiten.
+    </div>
+  </div>
+
+</body>
+</html>
+
