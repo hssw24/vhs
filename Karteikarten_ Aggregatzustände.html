@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Karteikarten: Aggregatzustände</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#667085;--acc:#1f6feb;--ok:#1a7f4b;--no:#c0392b;--bd:#d9dde3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--card:#1e2430;--ink:#eef1f6;--mut:#9aa4b5;--acc:#6aa5ff;--ok:#4cc38a;--no:#ff7b6b;--bd:#323a49}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background-color:var(--bg)}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:1.25rem;margin:4px 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--ok);width:0}
+.meta{color:var(--mut);font-size:.9rem;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;min-height:200px;padding:20px;margin:12px 0;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.tag{font-size:.8rem;color:var(--acc);font-weight:600;margin-bottom:8px}
+.q{font-size:1.2rem;font-weight:600}
+.a{font-size:1.05rem;white-space:pre-line}
+.hint{color:var(--mut);font-size:.85rem;margin-top:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1;min-width:120px}
+.ok{border-color:var(--ok);color:var(--ok)}.no{border-color:var(--no);color:var(--no)}
+.det{background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;margin-top:10px;white-space:pre-line}
+.det b{display:block;color:var(--acc);margin-top:6px}
+.det b:first-child{margin-top:0}
+.skizze{font-family:ui-monospace,Menlo,monospace;font-size:.85rem;overflow-x:auto;display:block;margin-top:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Karteikarten: Aggregatzustände</h1>
+<div class="chips" id="chips"></div>
+<div class="meta"><span id="pos"></span><span id="stat"></span></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="card" id="card" role="button" tabindex="0"></div>
+<div class="row">
+<button class="no" id="bNo">Nochmal üben</button>
+<button class="ok" id="bOk">Gewusst</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button id="bDet">Mehr Details</button>
+<button id="bPrev">Zurück</button>
+<button id="bMix">Mischen</button>
+<button id="bOpen">Nur offene</button>
+</div>
+<div id="det"></div>
+</main>
+<script>
+var T=["Zustände & Teilchen","Übergänge","Gefrier- & Siedepunkt","°C und Kelvin","Absoluter Nullpunkt"];
+var C=[
+[0,"Welche 3 Aggregatzustände gibt es?","fest, flüssig, gasförmig.\nBeispiel Wasser: Eis, Wasser, Wasserdampf.","Aggregatzustand = Zustand, in dem ein Stoff vorliegt. Der Stoff bleibt derselbe (Wasser bleibt H₂O), nur die Anordnung und Bewegung der Teilchen ändert sich.\nWichtig: Wasserdampf ist unsichtbar. Die weißen „Wolken“ über dem Kochtopf sind winzige Wassertröpfchen (flüssig!)."],
+[0,"Was besagt das Teilchenmodell?","Alle Stoffe bestehen aus winzigen Teilchen.\nDie Teilchen sind ständig in Bewegung.\nZwischen ihnen wirken Anziehungskräfte.\nJe wärmer, desto schneller die Bewegung.","Das Modell erklärt, warum ein Stoff fest, flüssig oder gasförmig ist: Es kommt darauf an, wie stark die Anziehung im Vergleich zur Bewegung ist.\nMerksatz: Temperatur = Maß für die Bewegung der Teilchen."],
+[0,"Fest: Wie sind die Teilchen angeordnet und wie bewegen sie sich?","Teilchen dicht an dicht, auf festen Plätzen.\nSie schwingen nur hin und her.\nForm und Volumen sind fest.","Warum bleibt ein Eiswürfel ein Würfel? Die Teilchen halten sich gegenseitig an ihren Plätzen fest.\nSkizze zum Merken:","▪▪▪▪\n▪▪▪▪\n▪▪▪▪  (geordnet, dicht)"],
+[0,"Flüssig: Wie sind die Teilchen angeordnet und wie bewegen sie sich?","Teilchen dicht, aber nicht auf festen Plätzen.\nSie gleiten aneinander vorbei.\nVolumen fest, Form passt sich dem Gefäß an.","Deshalb kann man Wasser gießen. Die Teilchen bleiben beieinander (Volumen bleibt), können aber ihre Nachbarn wechseln.\nSkizze zum Merken:","▪ ▪▪ ▪\n ▪▪ ▪▪  (dicht, ungeordnet)"],
+[0,"Gasförmig: Wie sind die Teilchen angeordnet und wie bewegen sie sich?","Teilchen weit auseinander, sehr schnell, fliegen frei umher.\nKeine feste Form, kein festes Volumen: Das Gas füllt den ganzen Raum aus.","Die Anziehung zwischen den Teilchen ist kaum noch spürbar. Deshalb lässt sich Gas auch zusammendrücken (Fahrradpumpe).\nSkizze zum Merken:","▪        ▪\n   ▪    ▪\n▪      ▪  (weit auseinander)"],
+[0,"Vergleiche fest, flüssig, gasförmig in einem Satz je Zustand.","fest: Form + Volumen fest.\nflüssig: Volumen fest, Form variabel.\ngasförmig: weder Form noch Volumen fest.","Prüfungstipp: Immer zuerst Form, dann Volumen, dann Teilchen (Abstand, Bewegung) nennen. Diese feste Reihenfolge hilft beim Reden."],
+[1,"Wie heißt der Übergang fest → flüssig?","Schmelzen.\nDie Teilchen bekommen Wärme und lösen sich von ihren Plätzen.","Beispiel: Eis schmilzt in der Hand.\nMerkhilfe: Wärme zufügen = die Ordnung wird aufgelöst."],
+[1,"Wie heißt der Übergang flüssig → fest?","Erstarren (Gefrieren).\nDie Teilchen geben Wärme ab und werden auf feste Plätze „eingefangen“.","Beispiel: Wasser im Gefrierfach wird zu Eis.\nUmkehrung von Schmelzen: Dabei wird Wärme abgegeben statt aufgenommen."],
+[1,"Wie heißt der Übergang flüssig → gasförmig?","Verdampfen (Sieden).\nDie Teilchen bekommen so viel Wärme, dass sie sich ganz voneinander lösen.","Verdampfen: im ganzen Wasser bilden sich Blasen (bei 100 °C).\nVerdunsten: nur an der Oberfläche, schon bei niedrigen Temperaturen (nasse Wäsche trocknet)."],
+[1,"Wie heißt der Übergang gasförmig → flüssig?","Kondensieren.\nBeispiel: beschlagener Spiegel im Bad, Tau.","Warmer Wasserdampf trifft auf eine kalte Fläche, gibt Wärme ab und wird wieder flüssig.\nDabei wird Wärme abgegeben."],
+[1,"Was bedeuten Sublimieren und Resublimieren?","Sublimieren: fest → gasförmig (ohne flüssig).\nResublimieren: gasförmig → fest.","Beispiele: Sublimieren: Trockeneis, Schnee verschwindet bei Frost. Resublimieren: Raureif, Eisblumen am Fenster.\nSeltener als die anderen Übergänge."],
+[1,"Welche Übergänge brauchen Wärme, welche geben Wärme ab?","Wärme aufnehmen: Schmelzen, Verdampfen, Sublimieren.\nWärme abgeben: Erstarren, Kondensieren, Resublimieren.","Merksatz: Auf dem Weg zu „unordentlicher“ (fest → flüssig → gas) muss Wärme zugeführt werden. Zurück wird sie wieder frei.\nTafelskizze:","fest ⇄ flüssig ⇄ gas\n →→ Wärme rein (↑ Temperatur)\n ←← Wärme raus"],
+[1,"Was ist das Besondere an der Temperatur während des Schmelzens oder Siedens?","Sie bleibt konstant, obwohl weiter Wärme zugeführt wird.","Die zugeführte Wärme wird nicht zum Schnellerwerden gebraucht, sondern zum Lösen der Bindungen zwischen den Teilchen.\nTafelskizze der Aufheizkurve (Temperatur über Zeit):","      ____ Sieden (100 °C)\n    ╱\n___╱ Schmelzen (0 °C)\n Eis  Wasser  Dampf"],
+[2,"Was ist der Gefrierpunkt (Schmelzpunkt)?","Die Temperatur, bei der ein Stoff fest wird (bzw. schmilzt).\nWasser: 0 °C.","Gefrierpunkt und Schmelzpunkt sind bei reinen Stoffen gleich. Ob geschmolzen oder gefroren wird, hängt davon ab, ob Wärme zu- oder abgeführt wird."],
+[2,"Was ist der Siedepunkt?","Die Temperatur, bei der ein Stoff flüssig → gasförmig wird.\nWasser: 100 °C (bei normalem Luftdruck).","Beim Sieden bilden sich im ganzen Wasser Dampfblasen.\nIm Gebirge ist der Luftdruck niedriger, deshalb siedet Wasser dort schon unter 100 °C."],
+[2,"Welche Temperaturen haben Gefrier- und Siedepunkt von Wasser?","Gefrierpunkt 0 °C, Siedepunkt 100 °C.","Daraus entstand die Celsius-Skala: der Abstand dazwischen ist in 100 gleiche Schritte geteilt.\nIn Kelvin: 273 K und 373 K."],
+[2,"Wie ist Wasser bei 50 °C, bei −10 °C und bei 120 °C (normaler Druck)?","50 °C: flüssig.\n−10 °C: fest.\n120 °C: gasförmig.","Methode: Temperatur mit 0 °C und 100 °C vergleichen. Darunter = fest, dazwischen = flüssig, darüber = gasförmig."],
+[2,"Haben alle Stoffe dieselben Schmelz- und Siedepunkte?","Nein. Jeder Stoff hat seine eigenen Werte.","Beispiele (gerundet): Alkohol siedet bei ca. 78 °C. Eisen schmilzt bei ca. 1540 °C. Sauerstoff siedet bei ca. −183 °C (bei Zimmertemperatur ist er also Gas).\nDie Werte kann man zur Erkennung von Stoffen nutzen."],
+[3,"Wie rechnet man °C in Kelvin um?","T in K = Temperatur in °C + 273","Beispiele: 0 °C = 273 K, 20 °C = 293 K, 100 °C = 373 K.\nExakt wären es 273,15; für die Schule reicht 273."],
+[3,"Wie rechnet man Kelvin in °C um?","Temperatur in °C = T in K − 273","Beispiele: 300 K = 27 °C, 273 K = 0 °C.\nPrüfungstipp: Immer das Ergebnis mit Einheit nennen und kurz auf Sinn prüfen."],
+[3,"Rechne um: Körpertemperatur 37 °C in K. Zimmer 293 K in °C.","37 °C = 310 K.\n293 K = 20 °C.","37 + 273 = 310. 293 − 273 = 20.\nTipp: Bei Kelvin schreibt man kein Gradzeichen: „310 K“, nicht „310 °K“."],
+[3,"Was ist gleich bei °C und K, was ist verschieden?","Gleich: die Schrittgröße (1 K Unterschied = 1 °C Unterschied).\nVerschieden: der Nullpunkt.","0 °C = Gefrierpunkt von Wasser, 0 K = absoluter Nullpunkt.\nTafelskizze zum Vergleich:","  °C    K\n 100   373  Sieden\n   0   273  Gefrieren\n−273     0  Abs. Nullpunkt"],
+[3,"Warum benutzt man in der Physik Kelvin?","Kelvin beginnt beim absoluten Nullpunkt und hat daher keine negativen Werte.","Das macht Rechnungen einfacher: Doppelt so hohe Kelvin-Temperatur bedeutet doppelt so viel Teilchenbewegung. Bei °C geht das nicht, weil 0 °C willkürlich festgelegt ist."],
+[4,"Was ist der absolute Nullpunkt?","0 K = −273 °C.\nDie tiefste mögliche Temperatur.","Kälter geht es nicht, deshalb gibt es keine negativen Kelvin-Werte.\nExakter Wert: −273,15 °C."],
+[4,"Was passiert mit den Teilchen am absoluten Nullpunkt?","Die Teilchenbewegung kommt (praktisch) zum Stillstand.","Zusammenhang: Temperatur = Maß für die Bewegung der Teilchen. Keine Bewegung = tiefste Temperatur.\nIn der Praxis lässt sich der Nullpunkt nur beinahe erreichen."],
+[4,"Warum kann es nicht kälter als 0 K werden?","Langsamer als „Stillstand“ geht nicht: Die Teilchen können nicht weniger Bewegung haben.","Man kann Temperatur nur senken, indem man Teilchen Bewegungsenergie wegnimmt. Wenn keine mehr da ist, ist Schluss.\nBeim Heizen gibt es dagegen keine feste Obergrenze."],
+[4,"Wie ist ein Stoff nahe 0 K (z. B. Wasser, Luft)?","Fest (alle Stoffe sind nahe dem Nullpunkt fest).","Die Teilchen sind so langsam, dass die Anziehungskräfte sie auf festen Plätzen halten.\nMerksatz: Je kälter, desto langsamer die Teilchen, desto eher fest."]
+];
+var cur=[],idx=0,flip=false,showDet=false,topic=-1,onlyOpen=false,known={};
+try{known=JSON.parse(localStorage.getItem("kk")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("kk",JSON.stringify(known))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function build(){
+  cur=[];C.forEach(function(c,i){if((topic<0||c[0]===topic)&&(!onlyOpen||!known[i]))cur.push(i)});
+  idx=0;flip=false;showDet=false;render();
+}
+function chips(){
+  var h=["Alle"].concat(T),el=$("chips");el.innerHTML="";
+  h.forEach(function(t,i){var b=document.createElement("button");b.textContent=t;
+    if(i-1===topic)b.className="on";b.onclick=function(){topic=i-1;chips();build()};el.appendChild(b)});
+}
+function render(){
+  var tot=C.length,k=Object.keys(known).filter(function(x){return known[x]}).length;
+  $("bar").style.width=(k/tot*100)+"%";
+  $("stat").textContent="Gewusst: "+k+" von "+tot;
+  var el=$("card"),d=$("det");
+  if(!cur.length){el.innerHTML='<div class="q">Keine Karten in dieser Auswahl. 🎉</div><div class="hint">Wähle ein anderes Thema oder schalte „Nur offene“ aus.</div>';$("pos").textContent="0 Karten";d.innerHTML="";return}
+  var c=C[cur[idx]];$("pos").textContent="Karte "+(idx+1)+" von "+cur.length;
+  var s='<div class="tag">'+T[c[0]]+(flip?" · Antwort":" · Frage")+'</div>';
+  s+=flip?'<div class="a"></div>':'<div class="q"></div>';
+  s+='<div class="hint">'+(flip?"Antippen: zurück zur Frage":"Erst laut antworten, dann antippen")+'</div>';
+  el.innerHTML=s;el.querySelector(flip?".a":".q").textContent=flip?c[2]:c[1];
+  $("bDet").textContent=showDet?"Details ausblenden":"Mehr Details";
+  d.innerHTML="";
+  if(showDet){var box=document.createElement("div");box.className="det";
+    var b=document.createElement("b");b.textContent="Zum Verstehen";box.appendChild(b);
+    box.appendChild(document.createTextNode(c[3]));
+    if(c[4]){var sk=document.createElement("span");sk.className="skizze";sk.style.whiteSpace="pre";sk.textContent=c[4];box.appendChild(sk)}
+    d.appendChild(box)}
+}
+function go(n){if(!cur.length)return;idx=(idx+n+cur.length)%cur.length;flip=false;showDet=false;render()}
+$("card").onclick=function(){flip=!flip;render()};
+$("card").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip=!flip;render()}};
+$("bDet").onclick=function(){showDet=!showDet;render()};
+$("bOk").onclick=function(){if(!cur.length)return;known[cur[idx]]=true;save();if(onlyOpen){cur.splice(idx,1);if(idx>=cur.length)idx=0;flip=false;showDet=false;render()}else go(1)};
+$("bNo").onclick=function(){if(!cur.length)return;known[cur[idx]]=false;save();go(1)};
+$("bPrev").onclick=function(){go(-1)};
+$("bMix").onclick=function(){for(var i=cur.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=cur[i];cur[i]=cur[j];cur[j]=t}idx=0;flip=false;showDet=false;render()};
+$("bOpen").onclick=function(){onlyOpen=!onlyOpen;this.className=onlyOpen?"on":"";build()};
+chips();build();
+</script>
+</body>
+</html>
