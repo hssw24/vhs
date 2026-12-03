@@ -36,6 +36,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      /* [NEU] Erlaubt Umbruch auf sehr schmalen Bildschirmen */
+      flex-wrap: wrap;
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -78,21 +80,38 @@
       line-height: 1.55;
     }
 
+    /* [NEU] Wrapper verhindert das Ausbrechen der Tabelle im Hochformat */
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 24px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background-color: #0f172a;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-bottom: 24px;
-      background-color: #0f172a;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid #334155;
+      /* [GEÄNDERT] Margin, Border und Radius wurden in .table-wrapper verschoben */
       font-size: 0.92rem;
     }
 
     th, td {
-      padding: 12px 16px;
+      /* [GEÄNDERT] Etwas kompaktere Abstände für schmale Displays */
+      padding: 11px 12px;
       text-align: left;
       border-bottom: 1px solid #1e293b;
+    }
+
+    /* [NEU] Verhindert unschöne Zeilenumbrüche mitten in Zahlenwerten (Spalte 2 & 3) */
+    th:nth-child(2),
+    th:nth-child(3),
+    td:nth-child(2),
+    td:nth-child(3) {
+      white-space: nowrap;
+      text-align: right;
     }
 
     th {
@@ -129,6 +148,29 @@
       color: #f8fafc;
       border-color: #64748b;
     }
+
+    /* [NEU] Optimierung speziell für Smartphone-Hochformat */
+    @media screen and (max-width: 600px) {
+      body {
+        padding: 12px;
+      }
+
+      .card {
+        padding: 18px 16px;
+      }
+
+      h1 {
+        font-size: 1.25rem;
+      }
+
+      table {
+        font-size: 0.84rem;
+      }
+
+      th, td {
+        padding: 9px 8px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -162,42 +204,45 @@
       </div>
     </div>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Alltags- &amp; Referenzpunkt</th>
-          <th>Celsius (°C)</th>
-          <th>Kelvin (K)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>Absoluter Nullpunkt</td>
-          <td>-273,15 °C</td>
-          <td>0 K</td>
-        </tr>
-        <tr>
-          <td>Gefrierpunkt von Wasser</td>
-          <td>0 °C</td>
-          <td>273,15 K</td>
-        </tr>
-        <tr>
-          <td>Angenehme Zimmertemperatur</td>
-          <td>20 °C</td>
-          <td>293,15 K</td>
-        </tr>
-        <tr>
-          <td>Menschliche Körpertemperatur</td>
-          <td>37 °C</td>
-          <td>310,15 K</td>
-        </tr>
-        <tr>
-          <td>Siedepunkt von Wasser</td>
-          <td>100 °C</td>
-          <td>373,15 K</td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- [NEU] Umschließender Container für sicheres Responsive-Verhalten -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Referenzpunkt</th> <!-- [GEÄNDERT] Etwas kürzerer Spaltentitel für schmale Displays -->
+            <th>Celsius</th>
+            <th>Kelvin</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Absoluter Nullpunkt</td>
+            <td>-273,15 °C</td>
+            <td>0 K</td>
+          </tr>
+          <tr>
+            <td>Gefrierpunkt von Wasser</td>
+            <td>0 °C</td>
+            <td>273,15 K</td>
+          </tr>
+          <tr>
+            <td>Angenehme Zimmertemperatur</td>
+            <td>20 °C</td>
+            <td>293,15 K</td>
+          </tr>
+          <tr>
+            <td>Menschliche Körpertemperatur</td>
+            <td>37 °C</td>
+            <td>310,15 K</td>
+          </tr>
+          <tr>
+            <td>Siedepunkt von Wasser</td>
+            <td>100 °C</td>
+            <td>373,15 K</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <a href="vergleich-ck6.html.html" class="subtle-btn">← Zurück zum Diagramm</a>
   </div>
