@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aggregatzustände – Schritt für Schritt</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--mu:#5b6478;--ac:#2f6fed;--ac2:#e6eefe;--ok:#1f9d55;--bd:#dde1ec;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12151c;--card:#1b2030;--tx:#e8ecf6;--mu:#9aa5bd;--ac:#6b9cff;--ac2:#232c45;--ok:#4cc380;--bd:#2c3348;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12151c;--card:#1b2030;--tx:#e8ecf6;--mu:#9aa5bd;--ac:#6b9cff;--ac2:#232c45;--ok:#4cc380;--bd:#2c3348;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 16px 130px}
+h1{font-size:1.5rem;margin:.3em 0 .2em}
+.sub{color:var(--mu);margin:0 0 14px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:12px;font:inherit;font-size:.95rem;min-height:84px;cursor:pointer}
+.tile .no{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--ac2);color:var(--ac);align-items:center;justify-content:center;font-weight:700;margin-bottom:6px}
+.tile .ck{position:absolute;top:8px;right:10px;color:var(--ok);font-weight:700}
+.tile.done{border-color:var(--ok)}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:.9rem}
+.link{background:none;border:0;color:var(--ac);font:inherit;font-size:.95rem;padding:8px 0;cursor:pointer}
+.bar{height:8px;background:var(--ac2);border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .25s}
+.s{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.s.new{border-color:var(--ac);animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+strong{color:var(--ac)}
+.q{background:var(--ac2);border-radius:14px;padding:14px;margin-top:16px}
+.q h2{font-size:1rem;margin:0 0 6px;color:var(--ac)}
+.a{background:var(--card);border-left:4px solid var(--ok);border-radius:8px;padding:10px 12px;margin-top:10px}
+.btn{font:inherit;font-weight:600;border-radius:12px;border:1px solid var(--ac);background:var(--card);color:var(--ac);padding:12px 16px;cursor:pointer}
+.btn.p{background:var(--ac);color:#fff}
+.btn:disabled{opacity:.4}
+.nav{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd);display:flex;gap:10px;justify-content:center}
+.nav .btn.p{flex:1;max-width:420px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+var S=[
+{t:"Teilchen",s:["Alles um uns herum besteht aus kleinen Teilchen.","Diese Teilchen sind winzig klein.","Man kann sie nicht sehen.","Die Teilchen bewegen sich immer.","Je wärmer ein Stoff ist, desto stärker bewegen sich die Teilchen.","Je kälter ein Stoff ist, desto schwächer bewegen sie sich.","Zwischen den Teilchen wirken Anziehungskräfte.","Diese Kräfte halten die Teilchen zusammen."],q:"Wovon hängt die Bewegung der Teilchen ab?",a:"Von der Temperatur. Je wärmer, desto stärker bewegen sich die Teilchen."},
+{t:"Drei Aggregatzustände",s:["Ein Aggregatzustand sagt, in welcher Form ein Stoff vorliegt.","Es gibt drei Aggregatzustände.","Sie heißen **fest**, **flüssig** und **gasförmig**.","Wasser kommt in allen drei Zuständen vor.","Fest ist Wasser als Eis.","Flüssig ist Wasser als Wasser.","Gasförmig ist Wasser als Wasserdampf.","Wasserdampf ist unsichtbar.","Der weiße Nebel über einem Topf ist kein Wasserdampf.","Das sind winzige Wassertröpfchen."],q:"Nenne die drei Aggregatzustände am Beispiel Wasser.",a:"Fest: Eis. Flüssig: Wasser. Gasförmig: Wasserdampf (unsichtbar)."},
+{t:"Fest",s:["Die Teilchen sitzen auf festen Plätzen.","Sie liegen dicht beieinander.","Sie sind geordnet.","Sie können ihren Platz nicht verlassen.","Sie zittern nur an Ort und Stelle.","Die Anziehungskräfte sind groß.","Darum behält ein fester Körper seine Form.","Er behält auch sein Volumen."],q:"Warum behält ein fester Körper seine Form?",a:"Die Anziehungskräfte sind groß. Die Teilchen sitzen auf festen Plätzen und zittern nur."},
+{t:"Flüssig",s:["Die Teilchen liegen noch dicht beieinander.","Sie sind nicht mehr geordnet.","Sie können aneinander vorbeigleiten.","Die Anziehungskräfte sind kleiner als beim festen Stoff.","Darum hat eine Flüssigkeit keine feste Form.","Sie passt sich dem Gefäß an.","Ihr Volumen bleibt gleich."],q:"Warum passt sich eine Flüssigkeit dem Gefäß an?",a:"Die Teilchen gleiten aneinander vorbei, die Kräfte sind kleiner. Das Volumen bleibt gleich."},
+{t:"Gasförmig",s:["Die Teilchen sind weit voneinander entfernt.","Sie bewegen sich schnell.","Sie fliegen frei durch den Raum.","Die Anziehungskräfte sind fast nicht mehr spürbar.","Darum hat ein Gas keine feste Form.","Es hat auch kein festes Volumen.","Es füllt jeden Raum ganz aus."],q:"Warum füllt ein Gas jeden Raum aus?",a:"Die Teilchen sind weit auseinander und schnell. Die Anziehungskräfte sind kaum spürbar."},
+{t:"Die Übergänge",s:["Ein Stoff kann seinen Aggregatzustand wechseln.","Diesen Wechsel nennt man Übergang.","Fest zu flüssig heißt **schmelzen**.","Flüssig zu fest heißt **erstarren**.","Flüssig zu gasförmig heißt **verdampfen**.","Gasförmig zu flüssig heißt **kondensieren**.","Fest direkt zu gasförmig heißt **sublimieren**.","Gasförmig direkt zu fest heißt **resublimieren**.","Beim Schmelzen und Verdampfen wird Wärme zugeführt.","Beim Erstarren und Kondensieren wird Wärme abgegeben."],q:"Wie heißt der Übergang von flüssig zu gasförmig? Wird dabei Wärme zugeführt oder abgegeben?",a:"Verdampfen. Dabei wird Wärme zugeführt."},
+{t:"Schmelzen",s:["Wärme wird zugeführt.","Die Teilchen bewegen sich stärker.","Sie lösen sich von ihren festen Plätzen.","Aus Eis wird Wasser.","Das passiert bei 0 °C.","Diese Temperatur heißt **Schmelzpunkt**.","Der Schmelzpunkt von Wasser liegt bei 0 °C."],q:"Bei welcher Temperatur schmilzt Eis? Wie heißt diese Temperatur?",a:"Bei 0 °C. Sie heißt Schmelzpunkt."},
+{t:"Erstarren",s:["Wärme wird abgegeben.","Die Teilchen bewegen sich langsamer.","Sie gehen wieder auf feste Plätze.","Aus Wasser wird Eis.","Das passiert ebenfalls bei 0 °C.","Diese Temperatur heißt **Gefrierpunkt**.","Schmelzpunkt und Gefrierpunkt sind bei einem Stoff gleich."],q:"Was ist bei Wasser gleich: Schmelzpunkt und Gefrierpunkt?",a:"Beide liegen bei 0 °C. Schmelzpunkt und Gefrierpunkt sind bei einem Stoff gleich."},
+{t:"Verdampfen",s:["Wärme wird zugeführt.","Die Teilchen bewegen sich noch stärker.","Sie überwinden die Anziehungskräfte.","Sie verlassen die Flüssigkeit.","Aus Wasser wird Wasserdampf.","Das passiert bei 100 °C.","Diese Temperatur heißt **Siedepunkt**.","Der Siedepunkt von Wasser liegt bei 100 °C."],q:"Was machen die Teilchen beim Verdampfen?",a:"Sie bewegen sich so stark, dass sie die Anziehungskräfte überwinden und die Flüssigkeit verlassen. Bei Wasser passiert das bei 100 °C (Siedepunkt)."},
+{t:"Kondensieren",s:["Wärme wird abgegeben.","Die Teilchen werden langsamer.","Die Anziehungskräfte halten sie wieder zusammen.","Aus Wasserdampf wird Wasser.","Ein Beispiel ist der beschlagene Spiegel im Bad.","Die Wassertröpfchen am Spiegel sind kondensierter Wasserdampf."],q:"Nenne ein Beispiel für Kondensieren.",a:"Der beschlagene Spiegel im Bad: Wasserdampf wird zu Wassertröpfchen."},
+{t:"Temperatur bleibt gleich",s:["Das ist ein wichtiger Punkt.","Beim Schmelzen steigt die Temperatur nicht.","Sie bleibt bei 0 °C.","Beim Verdampfen steigt die Temperatur auch nicht.","Sie bleibt bei 100 °C.","Die Wärme wird für etwas anderes gebraucht.","Sie trennt die Teilchen voneinander.","Erst wenn alles umgewandelt ist, steigt die Temperatur weiter."],q:"Was passiert mit der Temperatur, während Eis schmilzt? Wofür wird die Wärme gebraucht?",a:"Die Temperatur bleibt bei 0 °C. Die Wärme trennt die Teilchen voneinander."},
+{t:"Celsius und Kelvin",s:["Die Temperatur misst man in **Grad Celsius (°C)**.","Celsius hat zwei Fixpunkte.","0 °C ist der Schmelzpunkt von Wasser.","100 °C ist der Siedepunkt von Wasser.","Die Physik nutzt auch die **Kelvin-Skala (K)**.","Ein Schritt in Kelvin ist genauso groß wie ein Schritt in Celsius.","Nur der Nullpunkt ist anders.","0 K ist der **absolute Nullpunkt**.","Er liegt bei −273 °C.","Kälter geht es nicht.","Am absoluten Nullpunkt bewegen sich die Teilchen kaum noch.","Zum Umrechnen gilt: °C + 273 = K.","0 °C sind also 273 K.","100 °C sind also 373 K."],q:"Rechne 100 °C in Kelvin um. Wo liegt der absolute Nullpunkt in °C?",a:"100 + 273 = 373 K. Der absolute Nullpunkt (0 K) liegt bei −273 °C."},
+{t:"Alles zusammen",s:["Wir starten mit Eis bei sehr tiefer Temperatur.","Wir führen Wärme zu.","Das Eis wird wärmer.","Bei 0 °C beginnt es zu schmelzen.","Die Temperatur bleibt stehen.","Wenn alles Eis geschmolzen ist, steigt die Temperatur wieder.","Das Wasser wird wärmer.","Bei 100 °C beginnt es zu sieden.","Die Temperatur bleibt wieder stehen.","Wenn alles verdampft ist, steigt die Temperatur weiter.","Jetzt ist es Wasserdampf."],q:"Beschreibe, wie sich die Temperatur ändert, wenn man Eis bis zum Wasserdampf erhitzt.",a:"Sie steigt, bleibt bei 0 °C stehen (schmelzen), steigt, bleibt bei 100 °C stehen (verdampfen) und steigt dann weiter."},
+{t:"Drei Merksätze",s:["Merksatz 1: Der Aggregatzustand hängt davon ab, wie stark sich die Teilchen bewegen.","Merksatz 2: Zum Schmelzen und Verdampfen braucht man Wärme.","Merksatz 3: Während eines Übergangs bleibt die Temperatur gleich.","Wenn du diese drei Sätze erklären kannst, hast du das Thema verstanden."],q:"Sage die drei Merksätze in eigenen Worten.",a:"1. Die Bewegung der Teilchen bestimmt den Aggregatzustand. 2. Schmelzen und Verdampfen brauchen Wärme. 3. Beim Übergang bleibt die Temperatur gleich."}
+];
+var st={done:[]},cur=-1,n=1,show=false,app=document.getElementById("app");
+try{var r=localStorage.getItem("agg");if(r){st=JSON.parse(r)}}catch(e){}
+if(!st||!st.done){st={done:[]}}
+function save(){try{localStorage.setItem("agg",JSON.stringify(st))}catch(e){}}
+function fmt(x){return x.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}
+function home(){
+cur=-1;
+var h='<h1>Aggregatzustände</h1><p class="sub">Schritt für Schritt – ein Satz nach dem anderen.<br>'+st.done.length+' von '+S.length+' Schritten geschafft.</p><div class="bar"><i style="width:'+(st.done.length/S.length*100)+'%"></i></div><div class="grid">';
+S.forEach(function(x,i){var d=st.done.indexOf(i)>-1;h+='<button class="tile'+(d?' done':'')+'" onclick="openStep('+i+')"><span class="no">'+(i+1)+'</span><br>'+x.t+(d?'<span class="ck">✓</span>':'')+'</button>'});
+app.innerHTML=h+'</div>';
+document.querySelector(".nav")&&document.querySelector(".nav").remove();
+window.scrollTo(0,0)}
+function openStep(i){cur=i;n=1;show=false;draw()}
+function draw(){
+var x=S[cur],len=x.s.length,h='<div class="top"><button class="link" onclick="home()">‹ Übersicht</button><span>Schritt '+(cur+1)+' von '+S.length+'</span></div><h1>'+x.t+'</h1><div class="bar"><i style="width:'+(n/len*100)+'%"></i></div>';
+for(var k=0;k<n;k++){h+='<p class="s'+(k==n-1?' new':'')+'">'+fmt(x.s[k])+'</p>'}
+if(n==len){h+='<div class="q"><h2>Mini-Check</h2><div>'+x.q+'</div>';
+h+=show?'<div class="a">'+x.a+'</div>':'<p><button class="btn" onclick="show=true;draw()">Antwort zeigen</button></p>';
+h+='</div>'}
+app.innerHTML=h;
+var nv=document.querySelector(".nav");if(!nv){nv=document.createElement("div");nv.className="nav";document.body.appendChild(nv)}
+nv.innerHTML='<button class="btn" onclick="back()">Zurück</button>'+(n<len?'<button class="btn p" onclick="next()">Weiter</button>':'<button class="btn p" onclick="finish()">Schritt abgeschlossen ✓</button>');
+window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})}
+function next(){if(n<S[cur].s.length){n++;draw()}}
+function back(){show=false;if(n>1){n--;draw()}else{home()}}
+function finish(){if(st.done.indexOf(cur)<0){st.done.push(cur);save()}if(cur<S.length-1){openStep(cur+1)}else{home()}}
+home();
+</script>
+</body>
+</html>
